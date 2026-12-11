@@ -1,0 +1,91 @@
+---
+import Page from '../layouts/Page.astro';
+import { site, about, pageInfo, md, slugify, href, L } from '../lib/content.js';
+
+const info = pageInfo('about');
+const t = L.about;
+const extra = about.sections.map((s) => ({ ...s, id: slugify(s.title) }));
+const sections = [
+  about.bio && { id: 'biography', label: t.biography },
+  about.interests.length && { id: 'interests', label: t.interests },
+  about.facts.length && { id: 'at-a-glance', label: t.facts },
+  ...extra.map((s) => ({ id: s.id, label: s.title })),
+  about.gallery.length && { id: 'gallery', label: t.gallery },
+].filter(Boolean);
+---
+
+<Page title={info.title} intro={about.lede || info.intro} page="about" sections={sections}>
+  {
+    about.bio && (
+      <section class="section" id="biography">
+        <h2>{t.biography}</h2>
+        <div class="bio">
+          {site.photo && <img class="bio-photo" src={href(site.photo)} alt={`Portrait of ${site.name}`} width="220" height="275" />}
+          <div class="prose" set:html={md(about.bio)} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    about.interests.length > 0 && (
+      <section class="section" id="interests">
+        <h2>{t.interests}</h2>
+        <dl class="interests">
+          {about.interests.map((i) => (
+            <div>
+              <dt>{i.title}</dt>
+              {i.detail && <dd>{i.detail}</dd>}
+            </div>
+          ))}
+        </dl>
+      </section>
+    )
+  }
+
+  {
+    about.facts.length > 0 && (
+      <section class="section" id="at-a-glance">
+        <h2>{t.facts}</h2>
+        <dl class="facts">
+          {about.facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )
+  }
+
+  {
+    extra.map((s) => (
+      <section class="section" id={s.id}>
+        <h2>{s.title}</h2>
+        {s.image && <img class="section-image" src={href(s.image)} alt="" loading="lazy" decoding="async" />}
+        <div class="prose" set:html={md(s.body)} />
+      </section>
+    ))
+  }
+
+  {
+    about.gallery.length > 0 && (
+      <section class="section" id="gallery">
+        <h2>{t.gallery}</h2>
+        <ul class="gallery">
+          {about.gallery.map((g) => (
+            <li>
+              <figure>
+                <a href={href(g.image)}>
+                  <img src={href(g.image)} alt={g.caption || 'Photo'} loading="lazy" decoding="async" />
+                </a>
+                {g.caption && <figcaption>{g.caption}</figcaption>}
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Page>

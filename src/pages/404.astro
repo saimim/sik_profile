@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, nav, L } from '../lib/content.js';
+---
+
+<Base title={L.notFound.title} noindex>
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>{L.notFound.title}</h1>
+      <p class="lede">{L.notFound.text}</p>
+    </header>
+    <ul class="inline-links">
+      <li><a class="text-link" href={href('/')}>{L.notFound.home}</a></li>
+      {
+        nav.map((item) => (
+          <li>
+            <a class="text-link" href={item.href}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

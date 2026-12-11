@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import { posts, pageInfo, href, longDate, isoDate, L } from '../../lib/content.js';
+
+export function getStaticPaths() {
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const blog = pageInfo('blog');
+const kind = post.kind === 'note' ? L.blog.note : L.blog.article;
+---
+
+<Base title={post.title} description={post.summary} page="blog">
+  <article class="wrap post">
+    <header class="post-head">
+      <p class="post-meta">
+        <a class="text-link" href={href('/blog/')}>{blog.title}</a>
+        <span>{kind}</span>
+        <time datetime={isoDate(post.date)}>{longDate(post.date)}</time>
+      </p>
+      <h1>{post.title}</h1>
+      {post.summary && <p class="lede">{post.summary}</p>}
+    </header>
+    {post.cover && <img class="post-cover" src={href(post.cover)} alt="" />}
+    <div class="prose post-body">
+      <post.Content />
+    </div>
+    <footer class="post-foot">
+      {
+        post.tags.length > 0 && (
+          <ul class="tags" aria-label="Topics">
+            {post.tags.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+        )
+      }
+      <a class="text-link" href={href('/blog/')}>{L.blog.back}</a>
+    </footer>
+  </article>
+</Base>

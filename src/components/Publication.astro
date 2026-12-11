@@ -1,0 +1,43 @@
+---
+// One publication, formatted as a citation. The site owner's name is bold in the author list.
+import { publicationTypes, href } from '../lib/content.js';
+
+const { publication: p, chips = true, showYear = true } = Astro.props;
+const year = showYear ? p.year : null;
+---
+
+<div class:list={['pub', { 'has-thumb': Boolean(p.image) }]}>
+  <div class="pub-text">
+    <p class="pub-title">{p.link ? <a href={p.link}>{p.title}</a> : p.title}</p>
+    {
+      p.authorList.length > 0 && (
+        <p class="pub-authors">
+          {p.authorList.map((a, i) => (
+            <>
+              {a.me ? <strong>{a.name}</strong> : a.name}
+              {i < p.authorList.length - 1 && ', '}
+            </>
+          ))}
+        </p>
+      )
+    }
+    {
+      (p.venue || year) && (
+        <p class="pub-detail">
+          {p.venue && <cite>{p.venue}</cite>}
+          {p.venue && year && ', '}
+          {year}
+        </p>
+      )
+    }
+    {
+      chips && (publicationTypes[p.type] || p.status) && (
+        <p class="chips">
+          {publicationTypes[p.type] && <span class="chip">{publicationTypes[p.type]}</span>}
+          {p.status && <span class="chip chip-accent">{p.status}</span>}
+        </p>
+      )
+    }
+  </div>
+  {p.image && <img class="pub-thumb" src={href(p.image)} alt="" loading="lazy" decoding="async" />}
+</div>

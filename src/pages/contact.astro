@@ -1,0 +1,79 @@
+---
+import Page from '../layouts/Page.astro';
+import { site, home, pageInfo, href, L } from '../lib/content.js';
+
+const info = pageInfo('contact');
+const t = L.contact;
+const sections = [
+  (site.email || site.location) && { id: 'get-in-touch', label: t.touch },
+  site.socials.length && { id: 'profiles', label: t.profiles },
+  site.cv && { id: 'cv', label: t.cv },
+].filter(Boolean);
+---
+
+<Page title={info.title} intro={info.intro} page="contact" sections={sections}>
+  {
+    (site.email || site.location) && (
+      <section class="section" id="get-in-touch">
+        <h2>{t.touch}</h2>
+        {site.email && (
+          <p class="contact-email">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )}
+        <dl class="facts">
+          {site.affiliation && (
+            <div>
+              <dt>{t.affiliation}</dt>
+              <dd>{site.affiliation}</dd>
+            </div>
+          )}
+          {site.location && (
+            <div>
+              <dt>{t.basedIn}</dt>
+              <dd>{site.location}</dd>
+            </div>
+          )}
+          {site.status && (
+            <div>
+              <dt>{t.status}</dt>
+              <dd>{site.status}</dd>
+            </div>
+          )}
+        </dl>
+      </section>
+    )
+  }
+
+  {
+    site.socials.length > 0 && (
+      <section class="section" id="profiles">
+        <h2>{t.profiles}</h2>
+        <ul class="profiles">
+          {site.socials.map((s) => (
+            <li>
+              <a href={s.url} rel="me noopener">
+                <span class="profile-label">{s.label}</span>
+                <span class="profile-url">{s.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    site.cv && (
+      <section class="section" id="cv">
+        <h2>{t.cv}</h2>
+        {t.cvIntro && <p class="section-intro">{t.cvIntro}</p>}
+        <p>
+          <a class="button" href={href(site.cv)} download>
+            {home.buttons.cv}
+          </a>
+        </p>
+      </section>
+    )
+  }
+</Page>

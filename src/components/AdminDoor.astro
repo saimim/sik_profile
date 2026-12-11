@@ -1,0 +1,289 @@
+---
+// The owner's sign-in page.
+//
+// The owner panel (the link to the editor) is stored encrypted with the owner's password:
+// PBKDF2-SHA256 with 600,000 rounds and a random salt makes the key, AES-256-GCM encrypts.
+// Until the right password is typed, this page contains nothing readable about the editor,
+// so there is no check that could be skipped by editing the page.
+//
+// Editing itself is protected a second time by the editor, which only lets the owner of the
+// site's GitHub repository sign in and save.
+import { admin } from '../lib/content.js';
+
+const hasCode = Boolean(admin.passwordCode);
+---
+
+<div class="wrap page door" data-door data-code={admin.passwordCode} data-idle="600000">
+  <section data-door-locked hidden={!hasCode}>
+    <header class="page-head">
+      <h1>Owner sign-in</h1>
+      <p class="lede">This page is for the owner of the site.</p>
+    </header>
+    <form class="door-form" data-door-form>
+      <label for="door-password">Password</label>
+      <div class="door-row">
+        <input id="door-password" name="password" type="password" autocomplete="current-password" required />
+        <button class="button" type="submit" data-door-submit>Unlock</button>
+      </div>
+      <p class="door-error" data-door-error role="alert" hidden></p>
+    </form>
+    <noscript><p class="door-note">Turn on JavaScript to sign in.</p></noscript>
+  </section>
+
+  <section data-door-setup hidden={hasCode}>
+    <header class="page-head">
+      <h1>Owner sign-in</h1>
+      <p class="lede">No password has been set, so this page stays closed.</p>
+    </header>
+    <p class="door-note">
+      On your computer, open the project folder in a terminal and run <code>npm run set-password</code>. Or create a password code below and
+      paste it into <strong>Site settings</strong>, under <strong>Owner sign-in page</strong>.
+    </p>
+  </section>
+
+  <section data-door-open hidden>
+    <header class="page-head">
+      <h1>Edit this site</h1>
+      <p class="lede">
+        Everything on the site is changed in the editor. It asks you to sign in with GitHub, and only the owner of the site can save changes.
+      </p>
+    </header>
+    <p class="actions">
+      <a class="button" data-door-editor rel="noopener noreferrer" referrerpolicy="no-referrer">Open the editor</a>
+      <button class="button button-quiet" type="button" data-door-lock>Lock this page</button>
+    </p>
+    <ol class="door-steps">
+      <li>Sign in with the GitHub account that owns this site.</li>
+      <li>Open the site's repository from the list.</li>
+      <li>Pick what to change in the sidebar, edit the form, and press Save.</li>
+    </ol>
+    <p class="door-note">
+      The site rebuilds itself after each save. This page locks itself after 10 minutes without activity, and whenever it is closed or reloaded.
+    </p>
+  </section>
+
+  <details class="door-change" data-door-change hidden={hasCode} open={!hasCode}>
+    <summary>{hasCode ? 'Change the password' : 'Create a password code'}</summary>
+    <form class="door-form" data-door-new>
+      <label for="door-new">New password (10 characters or more)</label>
+      <input id="door-new" name="new-password" type="password" autocomplete="new-password" minlength="10" required />
+      <label for="door-new-again">Repeat the password</label>
+      <input id="door-new-again" name="new-password-again" type="password" autocomplete="new-password" minlength="10" required />
+      <label for="door-editor-url">Editor link (optional)</label>
+      <input id="door-editor-url" name="editor" type="url" placeholder="https://app.pagescms.org/" />
+      <p class="door-error" data-door-new-error role="alert" hidden></p>
+      <div>
+        <button class="button button-quiet" type="submit">Create password code</button>
+      </div>
+    </form>
+    <div class="door-code-box" data-door-code-box hidden>
+      <p>
+        Copy this code. In the editor, open <strong>Site settings</strong>, find <strong>Owner sign-in page</strong>, and paste it into the
+        field called <strong>Password code</strong>. Save, and the new password works once the site has rebuilt.
+      </p>
+      <output class="door-code" data-door-code></output>
+      <button class="button button-quiet" type="button" data-door-copy>Copy code</button>
+    </div>
+  </details>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-door]');
+
+  if (root) {
+    const ROUNDS = 600000;
+    const DEFAULT_EDITOR = 'https://app.pagescms.org/';
+    const GUARD_KEY = 'owner-door-guard';
+    const code = root.dataset.code || '';
+
+    const q = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const locked = q('[data-door-locked]');
+    const setup = q('[data-door-setup]');
+    const open = q('[data-door-open]');
+    const change = q<HTMLDetailsElement>('[data-door-change]');
+    const form = q<HTMLFormElement>('[data-door-form]');
+    const input = q<HTMLInputElement>('#door-password');
+    const submit = q<HTMLButtonElement>('[data-door-submit]');
+    const error = q('[data-door-error]');
+    const editorLink = q<HTMLAnchorElement>('[data-door-editor]');
+    const lockButton = q<HTMLButtonElement>('[data-door-lock]');
+    const newForm = q<HTMLFormElement>('[data-door-new]');
+    const newInput = q<HTMLInputElement>('#door-new');
+    const newAgain = q<HTMLInputElement>('#door-new-again');
+    const editorInput = q<HTMLInputElement>('#door-editor-url');
+    const newError = q('[data-door-new-error]');
+    const codeBox = q('[data-door-code-box]');
+    const codeOut = q<HTMLOutputElement>('[data-door-code]');
+    const copy = q<HTMLButtonElement>('[data-door-copy]');
+
+    /* ----- encryption: same method as scripts/set-password.mjs ----- */
+
+    const toB64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const fromB64 = (value: string) => Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+
+    const makeKey = async (password: string, salt: Uint8Array, rounds: number) => {
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, [
+        'encrypt',
+        'decrypt',
+      ]);
+    };
+
+    // Returns the owner panel if the password is right; throws if it is wrong.
+    const unseal = async (password: string, sealed: string) => {
+      const [version, rounds, salt, iv, data] = sealed.split('.');
+      const count = Number(rounds);
+      if (version !== 'v1' || !(count >= 100000 && count <= 5000000)) throw new Error('format');
+      const key = await makeKey(password, fromB64(salt), count);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(iv) }, key, fromB64(data));
+      return JSON.parse(new TextDecoder().decode(plain)) as { editor?: string };
+    };
+
+    const seal = async (password: string, panel: { editor: string }) => {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await makeKey(password, salt, ROUNDS);
+      const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(panel))));
+      return `v1.${ROUNDS}.${toB64(salt)}.${toB64(iv)}.${toB64(data)}`;
+    };
+
+    /* ----- slowing down guesses ----- */
+
+    type Guard = { fails: number; until: number };
+    const readGuard = (): Guard => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GUARD_KEY) || '{}');
+        return { fails: Number(saved.fails) || 0, until: Number(saved.until) || 0 };
+      } catch {
+        return { fails: 0, until: 0 };
+      }
+    };
+    const writeGuard = (guard: Guard) => {
+      try {
+        localStorage.setItem(GUARD_KEY, JSON.stringify(guard));
+      } catch {
+        // Storage can be blocked; guesses are then only slowed by the key calculation.
+      }
+    };
+
+    let countdown = 0;
+    const showWait = () => {
+      window.clearTimeout(countdown);
+      const seconds = Math.ceil((readGuard().until - Date.now()) / 1000);
+      if (seconds > 0) {
+        submit.disabled = true;
+        error.textContent = `Too many wrong passwords. Try again in ${seconds} second${seconds === 1 ? '' : 's'}.`;
+        error.hidden = false;
+        countdown = window.setTimeout(showWait, 1000);
+      } else if (submit.disabled) {
+        submit.disabled = false;
+        error.hidden = true;
+      }
+    };
+
+    /* ----- locking and unlocking ----- */
+
+    let idleTimer = 0;
+    const restartIdleTimer = () => {
+      window.clearTimeout(idleTimer);
+      if (!open.hidden) idleTimer = window.setTimeout(lock, Number(root.dataset.idle) || 600000);
+    };
+
+    function lock() {
+      window.clearTimeout(idleTimer);
+      editorLink.removeAttribute('href');
+      editorInput.value = '';
+      newForm.reset();
+      codeBox.hidden = true;
+      codeOut.textContent = '';
+      open.hidden = true;
+      change.hidden = true;
+      change.open = false;
+      locked.hidden = false;
+      input.value = '';
+    }
+
+    const unlock = (panel: { editor?: string }) => {
+      const editor = typeof panel.editor === 'string' && /^https:\/\//i.test(panel.editor) ? panel.editor : DEFAULT_EDITOR;
+      editorLink.href = editor;
+      editorInput.value = editor;
+      locked.hidden = true;
+      open.hidden = false;
+      change.hidden = false;
+      restartIdleTimer();
+    };
+
+    ['pointerdown', 'keydown'].forEach((type) => document.addEventListener(type, restartIdleTimer, { passive: true }));
+
+    const secure = Boolean(window.crypto && crypto.subtle);
+    if (!secure) {
+      error.textContent = 'This page only works over https, or on localhost.';
+      error.hidden = false;
+      submit.disabled = true;
+    } else {
+      showWait();
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!secure || readGuard().until > Date.now()) return;
+      error.hidden = true;
+      submit.disabled = true;
+      submit.textContent = 'Checking';
+      try {
+        const panel = await unseal(input.value, code);
+        writeGuard({ fails: 0, until: 0 });
+        unlock(panel);
+      } catch {
+        const fails = readGuard().fails + 1;
+        // From the fifth wrong password: wait 30 seconds, then 1, 2, 4 minutes, up to 15.
+        const wait = fails >= 5 ? Math.min(30000 * 2 ** (fails - 5), 900000) : 0;
+        writeGuard({ fails, until: wait ? Date.now() + wait : 0 });
+        error.textContent = 'That password is not correct.';
+        error.hidden = false;
+        input.select();
+      }
+      submit.textContent = 'Unlock';
+      submit.disabled = false;
+      showWait();
+    });
+
+    lockButton.addEventListener('click', () => {
+      lock();
+      input.focus();
+    });
+
+    /* ----- creating or changing the password ----- */
+
+    newForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      newError.hidden = true;
+      codeBox.hidden = true;
+      const editor = editorInput.value.trim() || DEFAULT_EDITOR;
+      let problem = '';
+      if (!secure) problem = 'This page only works over https, or on localhost.';
+      else if (newInput.value.length < 10) problem = 'Use at least 10 characters.';
+      else if (newInput.value !== newAgain.value) problem = 'The two passwords are different.';
+      else if (!/^https:\/\//i.test(editor)) problem = 'The editor link must start with https://';
+      if (problem) {
+        newError.textContent = problem;
+        newError.hidden = false;
+        return;
+      }
+      codeOut.textContent = await seal(newInput.value, { editor });
+      newInput.value = '';
+      newAgain.value = '';
+      codeBox.hidden = false;
+      copy.textContent = 'Copy code';
+    });
+
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(codeOut.textContent || '');
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Select the code and copy it';
+      }
+    });
+  }
+</script>

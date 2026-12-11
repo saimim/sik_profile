@@ -1,0 +1,37 @@
+---
+// Two kinds of page share this file because both get their address from the admin:
+//   1. the hidden owner sign-in page (Site settings > Owner sign-in page > Address)
+//   2. extra pages created under "Extra pages"
+import Base from '../layouts/Base.astro';
+import Page from '../layouts/Page.astro';
+import AdminDoor from '../components/AdminDoor.astro';
+import { admin, customPages, href } from '../lib/content.js';
+
+export function getStaticPaths() {
+  return [
+    { params: { page: admin.path }, props: { kind: 'door' } },
+    ...customPages.map((entry) => ({ params: { page: entry.slug }, props: { kind: 'page', entry } })),
+  ];
+}
+
+const { kind, entry } = Astro.props;
+// Each "Heading 2" in the page text becomes a sub-section in the "On this page" list.
+const sections = kind === 'page' ? entry.headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text })) : [];
+---
+
+{
+  kind === 'door' ? (
+    <Base title="Owner sign-in" noindex>
+      {/* Keep this page's address out of the "Referer" header when a link on it is followed. */}
+      <meta slot="head" name="referrer" content="no-referrer" />
+      <AdminDoor />
+    </Base>
+  ) : (
+    <Page title={entry.title} intro={entry.intro} page={`custom:${entry.slug}`} sections={sections}>
+      {entry.cover && <img class="page-cover" src={href(entry.cover)} alt="" />}
+      <div class="prose page-prose">
+        <entry.Content />
+      </div>
+    </Page>
+  )
+}

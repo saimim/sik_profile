@@ -1,0 +1,23 @@
+---
+// Shared frame for inner pages: title, introduction, and an "On this page" list of sub-sections.
+import Base from './Base.astro';
+import SectionRail from '../components/SectionRail.astro';
+
+const { title, intro = '', page = '', sections = [], description } = Astro.props;
+const hasRail = sections.length > 1;
+---
+
+<Base title={title} page={page} description={description || intro}>
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>{title}</h1>
+      {intro && <p class="lede">{intro}</p>}
+    </header>
+    <div class:list={['page-body', { 'has-rail': hasRail }]}>
+      {hasRail && <SectionRail sections={sections} />}
+      <div class="page-content">
+        <slot />
+      </div>
+    </div>
+  </div>
+</Base>

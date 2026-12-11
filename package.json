@@ -1,0 +1,22 @@
+{
+  "name": "academic-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Academic portfolio site. Content is edited through Pages CMS and stored in src/data.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "set-password": "node scripts/set-password.mjs"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "@fontsource-variable/literata": "^5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "astro": "^7.5.1",
+    "marked": "^18.4.1"
+  }
+}

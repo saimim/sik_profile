@@ -1,0 +1,27 @@
+{
+  "intro": "",
+  "skills": [
+    { "name": "Python", "category": "Programming languages", "start": null, "end": null, "level": "unspecified" },
+    { "name": "C", "category": "Programming languages", "start": null, "end": null, "level": "unspecified" },
+    { "name": "Supervised and unsupervised learning", "category": "Machine learning and deep learning", "start": null, "end": null, "level": "unspecified" },
+    { "name": "CNN", "category": "Machine learning and deep learning", "start": null, "end": null, "level": "unspecified" },
+    { "name": "RNN", "category": "Machine learning and deep learning", "start": null, "end": null, "level": "unspecified" },
+    { "name": "LSTM", "category": "Machine learning and deep learning", "start": null, "end": null, "level": "unspecified" },
+    { "name": "Transformer", "category": "Machine learning and deep learning", "start": null, "end": null, "level": "unspecified" },
+    { "name": "Sentiment analysis", "category": "Natural language processing", "start": null, "end": null, "level": "unspecified" },
+    { "name": "Text classification", "category": "Natural language processing", "start": null, "end": null, "level": "unspecified" },
+    { "name": "Transformer-based models (BERT)", "category": "Natural language processing", "start": null, "end": null, "level": "unspecified" },
+    { "name": "PyTorch", "category": "Frameworks and libraries", "start": null, "end": null, "level": "unspecified" },
+    { "name": "TensorFlow", "category": "Frameworks and libraries", "start": null, "end": null, "level": "unspecified" },
+    { "name": "Scikit-learn", "category": "Frameworks and libraries", "start": null, "end": null, "level": "unspecified" },
+    { "name": "Image processing", "category": "Computer vision", "start": null, "end": null, "level": "unspecified" },
+    { "name": "OpenCV", "category": "Computer vision", "start": null, "end": null, "level": "unspecified" },
+    { "name": "Sequence analysis", "category": "Bioinformatics", "start": null, "end": null, "level": "unspecified" },
+    { "name": "Genome assembly", "category": "Bioinformatics", "start": null, "end": null, "level": "unspecified" },
+    { "name": "Inhibitory peptide analysis", "category": "Bioinformatics", "start": null, "end": null, "level": "unspecified" },
+    { "name": "LaTeX", "category": "Productivity and writing tools", "start": null, "end": null, "level": "unspecified" },
+    { "name": "MS Word", "category": "Productivity and writing tools", "start": null, "end": null, "level": "unspecified" },
+    { "name": "MS Excel", "category": "Productivity and writing tools", "start": null, "end": null, "level": "unspecified" },
+    { "name": "MS PowerPoint", "category": "Productivity and writing tools", "start": null, "end": null, "level": "unspecified" }
+  ]
+}

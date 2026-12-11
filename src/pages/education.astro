@@ -1,0 +1,51 @@
+---
+import Page from '../layouts/Page.astro';
+import Entry from '../components/Entry.astro';
+import { pageInfo, degrees, schools, certifications, awards, yearRange, L } from '../lib/content.js';
+
+const info = pageInfo('education');
+const t = L.education;
+const blocks = [
+  { id: 'university', label: t.universityShort, heading: t.university, items: degrees },
+  { id: 'school', label: t.school, heading: t.school, items: schools },
+  { id: 'certifications', label: t.certifications, heading: t.certifications, items: certifications },
+].filter((b) => b.items.length > 0);
+
+const sections = [...blocks.map((b) => ({ id: b.id, label: b.label })), awards.length && { id: 'awards', label: t.awards }].filter(Boolean);
+
+const facts = (e) => [
+  { label: t.result, value: e.result },
+  { label: t.thesis, value: e.thesis },
+  { label: t.supervisor, value: e.supervisor },
+];
+---
+
+<Page title={info.title} intro={info.intro} page="education" sections={sections}>
+  {
+    blocks.map((block) => (
+      <section class="section" id={block.id}>
+        <h2>{block.heading}</h2>
+        {block.items.map((e) => (
+          <Entry when={yearRange(e.start, e.end)} title={e.title} org={e.institution} location={e.location} facts={facts(e)} logo={e.logo} image={e.image}>
+            <e.Content />
+          </Entry>
+        ))}
+      </section>
+    ))
+  }
+
+  {
+    awards.length > 0 && (
+      <section class="section" id="awards">
+        <h2>{t.awards}</h2>
+        {awards.map((a) => (
+          <Entry when={a.year ? String(a.year) : ''} title={a.title} org={a.issuer} image={a.image}>
+            {a.detail && <p>{a.detail}</p>}
+          </Entry>
+        ))}
+      </section>
+    )
+  }
+
+  {sections.length === 0 && <p class="empty">Nothing here yet. Add degrees, courses and awards in the admin under Education.</p>}
+</Page>

@@ -1,0 +1,52 @@
+---
+import Page from '../layouts/Page.astro';
+import Entry from '../components/Entry.astro';
+import SkillTimeline from '../components/SkillTimeline.astro';
+import { pageInfo, academicExperience, otherExperience, skills, period, L } from '../lib/content.js';
+
+const info = pageInfo('experience');
+const t = L.experience;
+const blocks = [
+  { id: 'academic', label: t.academicShort, heading: t.academic, items: academicExperience },
+  { id: 'non-academic', label: t.otherShort, heading: t.other, items: otherExperience },
+].filter((b) => b.items.length > 0);
+const sections = [...blocks.map((b) => ({ id: b.id, label: b.label })), skills.count && { id: 'skills', label: t.skills }].filter(Boolean);
+---
+
+<Page title={info.title} intro={info.intro} page="experience" sections={sections}>
+  {
+    blocks.map((block) => (
+      <section class="section" id={block.id}>
+        <h2>{block.heading}</h2>
+        {block.items.map((e) => (
+          <Entry when={period(e.start, e.end)} title={e.role} org={e.organisation} location={e.location} link={e.link} logo={e.logo} image={e.image}>
+            <e.Content />
+          </Entry>
+        ))}
+      </section>
+    ))
+  }
+
+  {
+    skills.count > 0 && (
+      <section class="section" id="skills">
+        <h2>{t.skills}</h2>
+        {skills.intro && <p class="section-intro">{skills.intro}</p>}
+        {skills.timelineCount > 0 && <SkillTimeline />}
+        {skills.timelineCount > 0 && skills.listed.length > 0 && <h3 class="skill-list-title">{t.moreSkills}</h3>}
+        {skills.listed.length > 0 && (
+          <dl class="facts skill-list">
+            {skills.listed.map((group) => (
+              <div>
+                <dt>{group.category}</dt>
+                <dd>{group.skills.map((s) => s.name).join(', ')}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+    )
+  }
+
+  {sections.length === 0 && <p class="empty">Nothing here yet. Add positions and skills in the admin under Experience.</p>}
+</Page>

@@ -1,0 +1,37 @@
+---
+import { site, admin, href, longDate, L } from '../lib/content.js';
+
+const now = new Date();
+---
+
+<footer class="site-footer">
+  <div class="wrap site-footer-inner">
+    <p>
+      {
+        /* The © sign is the hidden door to the owner sign-in page. It looks and behaves like plain text.
+           It can be switched off in Site settings, leaving the page reachable by its address only. */
+        admin.footerDoor ? (
+          <a class="owner-door" href={href(`/${admin.path}/`)} tabindex="-1" aria-hidden="true" rel="nofollow">
+            &copy;
+          </a>
+        ) : (
+          <span>&copy;</span>
+        )
+      }{' '}{now.getFullYear()}{' '}{site.name}{site.footer && <span>. {site.footer}</span>}
+    </p>
+    {
+      site.socials.length > 0 && (
+        <ul class="inline-links">
+          {site.socials.map((s) => (
+            <li>
+              <a href={s.url} rel="me noopener">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="updated">{L.general.lastUpdated} {longDate(now)}</p>
+  </div>
+</footer>

@@ -1,0 +1,64 @@
+{
+  "name": "Md. Saimim Islam Khan Hamim",
+  "shortName": "",
+  "role": "Lecturer, Department of Software Engineering",
+  "affiliation": "Daffodil International University",
+  "location": "Savar, Dhaka, Bangladesh",
+  "tagline": "I teach at Daffodil International University and research machine learning and natural language processing, from Bangla sentiment analysis to medical image reconstruction.",
+  "intro": "I am a Computer Science graduate with an academic and research focus on artificial intelligence, machine learning and natural language processing. My experience covers undergraduate teaching, academic support, collaborative research and scholarly publication.",
+  "status": "",
+  "photo": "",
+  "cv": "",
+  "email": "saimimislam@gmail.com",
+  "socials": [],
+  "theme": {
+    "default": "system",
+    "accent": "#A4243B"
+  },
+  "navigation": [
+    {
+      "page": "about",
+      "label": "About",
+      "show": true,
+      "intro": ""
+    },
+    {
+      "page": "experience",
+      "label": "Experience",
+      "show": true,
+      "intro": "Teaching and research roles at Daffodil International University, community work, and technical skills."
+    },
+    {
+      "page": "education",
+      "label": "Education",
+      "show": true,
+      "intro": "University degrees and school education."
+    },
+    {
+      "page": "research",
+      "label": "Research",
+      "show": true,
+      "intro": "Research areas and publications."
+    },
+    {
+      "page": "blog",
+      "label": "Blog",
+      "show": false,
+      "intro": "Articles and short notes."
+    },
+    {
+      "page": "contact",
+      "label": "Contact",
+      "show": true,
+      "intro": "The best way to reach me is email."
+    }
+  ],
+  "description": "Md. Saimim Islam Khan Hamim is a Lecturer at Daffodil International University working on machine learning and natural language processing.",
+  "siteUrl": "",
+  "footer": "",
+  "admin": {
+    "path": "admin",
+    "footerDoor": true,
+    "passwordCode": "v1.600000.DSUFBrHVt5v95EDgekcgAQ.Ohm4DXAbuCGwa0wC.wLrDn76x2QwiK5aDoFx1axZKZvIcCSFzXB9h0a7xrcX2DTsNnl-kZYn_ZJdFrhxjRJQ4okPw"
+  }
+}

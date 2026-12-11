@@ -1,0 +1,40 @@
+{
+  "lede": "Lecturer and researcher working on artificial intelligence, machine learning and natural language processing.",
+  "bio": "I am a Computer Science graduate with a strong academic and research focus on artificial intelligence, machine learning and natural language processing.\n\nI currently serve as a Lecturer in the Department of Software Engineering at Daffodil International University.\n\nMy experience covers undergraduate teaching, academic support, collaborative research and scholarly publication. My research contributions are in Bangla sentiment analysis, medical image reconstruction and e-commerce review classification.",
+  "interests": [
+    {
+      "title": "Natural language processing",
+      "detail": "Sentiment analysis and text classification with transformer-based models, including work on Bangla."
+    },
+    {
+      "title": "Machine learning and deep learning",
+      "detail": "Supervised and unsupervised learning, with CNN, RNN, LSTM and transformer architectures."
+    },
+    {
+      "title": "Computer vision and medical imaging",
+      "detail": "Image processing and 3D reconstruction of colonic polyps for improved visualisation and analysis."
+    }
+  ],
+  "facts": [
+    {
+      "label": "Based in",
+      "value": "Savar, Dhaka, Bangladesh"
+    },
+    {
+      "label": "Position",
+      "value": "Lecturer, Department of Software Engineering, Daffodil International University"
+    },
+    {
+      "label": "Languages",
+      "value": "Bengali (native), English (proficient)"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Language proficiency",
+      "body": "- **Bengali** (native): reading excellent, writing excellent, speaking excellent, listening excellent\n- **English** (proficient): reading excellent, writing good, speaking good, listening excellent",
+      "image": ""
+    }
+  ],
+  "gallery": []
+}

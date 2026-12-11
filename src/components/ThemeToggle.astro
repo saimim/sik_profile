@@ -1,0 +1,37 @@
+---
+// Light / Dark / Auto. "Auto" follows the visitor's device setting.
+import { L } from '../lib/content.js';
+---
+
+<div class="theme-toggle" role="group" aria-label="Colour theme">
+  <button type="button" data-theme-option="light" aria-pressed="false">{L.general.themeLight}</button>
+  <button type="button" data-theme-option="dark" aria-pressed="false">{L.general.themeDark}</button>
+  <button type="button" data-theme-option="system" aria-pressed="false" title="Match this device">{L.general.themeAuto}</button>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
+
+  const sync = () => {
+    const choice = root.dataset.themeChoice || 'system';
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeOption === choice)));
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const choice = button.dataset.themeOption || 'system';
+      root.dataset.themeChoice = choice;
+      if (choice === 'system') delete root.dataset.theme;
+      else root.dataset.theme = choice;
+      try {
+        localStorage.setItem('theme', choice);
+      } catch {
+        // Storage can be blocked; the choice then lasts for this page only.
+      }
+      sync();
+    });
+  });
+
+  sync();
+</script>

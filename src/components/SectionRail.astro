@@ -1,0 +1,48 @@
+---
+// The list of sub-sections on a page. Sits beside the content on wide screens, above it on phones.
+import { L } from '../lib/content.js';
+
+const { sections = [] } = Astro.props;
+---
+
+<nav class="rail" aria-label={L.general.onThisPage}>
+  <p class="rail-title" aria-hidden="true">{L.general.onThisPage}</p>
+  <ul>
+    {
+      sections.map((s) => (
+        <li>
+          <a href={`#${s.id}`}>{s.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  // Mark the sub-section currently being read.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
+  const targets = links
+    .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+    .filter((el): el is HTMLElement => el !== null);
+
+  const setCurrent = (id: string) => {
+    links.forEach((a) => {
+      if (decodeURIComponent(a.hash.slice(1)) === id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  };
+
+  if (targets.length && 'IntersectionObserver' in window) {
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+        const first = targets.find((t) => visible.has(t.id));
+        if (first) setCurrent(first.id);
+      },
+      { rootMargin: '-10% 0px -60% 0px' },
+    );
+    targets.forEach((t) => observer.observe(t));
+    setCurrent(targets[0].id);
+  }
+</script>

@@ -1,0 +1,32 @@
+{
+  "buttons": {
+    "cv": "Download CV",
+    "contact": "Contact me",
+    "about": "About me",
+    "showContact": true,
+    "showAbout": true
+  },
+  "blocks": [
+    {
+      "type": "publications",
+      "title": "Publications",
+      "link": "See all research",
+      "count": 3,
+      "show": true
+    },
+    {
+      "type": "projects",
+      "title": "Projects",
+      "link": "See all projects",
+      "count": 4,
+      "show": true
+    },
+    {
+      "type": "posts",
+      "title": "Recent writing",
+      "link": "See all posts",
+      "count": 3,
+      "show": true
+    }
+  ]
+}

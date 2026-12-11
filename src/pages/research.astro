@@ -1,0 +1,72 @@
+---
+import Page from '../layouts/Page.astro';
+import Project from '../components/Project.astro';
+import Publication from '../components/Publication.astro';
+import { pageInfo, about, researchProjects, otherProjects, publications, L } from '../lib/content.js';
+
+const info = pageInfo('research');
+const t = L.research;
+const sections = [
+  about.interests.length && { id: 'areas', label: t.areas },
+  researchProjects.length && { id: 'research-projects', label: t.projects },
+  publications.length && { id: 'publications', label: t.publications },
+  otherProjects.length && { id: 'other-projects', label: t.otherProjects },
+].filter(Boolean);
+---
+
+<Page title={info.title} intro={info.intro} page="research" sections={sections}>
+  {
+    about.interests.length > 0 && (
+      <section class="section" id="areas">
+        <h2>{t.areas}</h2>
+        <dl class="interests">
+          {about.interests.map((i) => (
+            <div>
+              <dt>{i.title}</dt>
+              {i.detail && <dd>{i.detail}</dd>}
+            </div>
+          ))}
+        </dl>
+      </section>
+    )
+  }
+
+  {
+    researchProjects.length > 0 && (
+      <section class="section" id="research-projects">
+        <h2>{t.projects}</h2>
+        {researchProjects.map((p) => (
+          <Project project={p} />
+        ))}
+      </section>
+    )
+  }
+
+  {
+    publications.length > 0 && (
+      <section class="section" id="publications">
+        <h2>{t.publications}</h2>
+        <ol class="pubs">
+          {publications.map((p) => (
+            <li>
+              <Publication publication={p} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  {
+    otherProjects.length > 0 && (
+      <section class="section" id="other-projects">
+        <h2>{t.otherProjects}</h2>
+        {otherProjects.map((p) => (
+          <Project project={p} />
+        ))}
+      </section>
+    )
+  }
+
+  {sections.length === 0 && <p class="empty">Nothing here yet. Add projects and publications in the admin under Research.</p>}
+</Page>

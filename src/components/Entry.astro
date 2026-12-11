@@ -1,0 +1,52 @@
+---
+// One dated row: a position, a degree, a course, an award.
+// Dates sit in their own column so the page reads as a timeline.
+// Optional: a small logo beside the title, and a photo or certificate under the text.
+import { href } from '../lib/content.js';
+
+const { when = '', title, org = '', location = '', link = '', facts = [], logo = '', image = '' } = Astro.props;
+const shownFacts = facts.filter((f) => f && f.value);
+---
+
+<article class="entry">
+  <p class="entry-when">{when}</p>
+  <div class="entry-main">
+    <div class:list={['entry-head', { 'has-logo': Boolean(logo) }]}>
+      {logo && <img class="entry-logo" src={href(logo)} alt="" width="48" height="48" loading="lazy" decoding="async" />}
+      <div>
+        <h3 class="entry-title">{title}</h3>
+        {
+          (org || location) && (
+            <p class="entry-org">
+              {link ? <a href={link}>{org}</a> : org}
+              {org && location && ', '}
+              {location}
+            </p>
+          )
+        }
+      </div>
+    </div>
+    {
+      shownFacts.length > 0 && (
+        <dl class="entry-facts">
+          {shownFacts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+    <div class="prose entry-body">
+      <slot />
+    </div>
+    {
+      image && (
+        <a class="entry-image" href={href(image)}>
+          <img src={href(image)} alt={`${title}: photo`} loading="lazy" decoding="async" />
+        </a>
+      )
+    }
+  </div>
+</article>

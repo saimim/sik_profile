@@ -1,0 +1,967 @@
+# Admin configuration for Pages CMS (https://app.pagescms.org).
+# Each block below becomes a form in the admin sidebar. Saving a form updates
+# a file in src/data, and the site rebuilds itself.
+
+media:
+  input: public/uploads
+  output: /uploads
+  maxsize: 5MB
+
+content:
+  # ------------------------------------------------------------------
+  # Site settings: name, photo, CV, social links, theme, menu
+  # ------------------------------------------------------------------
+  - name: site
+    label: Site settings
+    type: file
+    path: src/data/site.json
+    fields:
+      - name: name
+        label: Your name
+        type: string
+        required: true
+      - name: shortName
+        label: Short name for the header
+        description: Optional. If your full name is long, enter a shorter form to show in the top-left corner.
+        type: string
+      - name: role
+        label: Role or title
+        description: Shown under your name, for example "Lecturer, Department of Software Engineering".
+        type: string
+      - name: affiliation
+        label: Affiliation
+        description: Department and university, or your employer.
+        type: string
+      - name: location
+        label: Location
+        description: City and country.
+        type: string
+      - name: tagline
+        label: One-sentence summary
+        description: The large sentence on the home page. Say what you do in plain words.
+        type: text
+      - name: intro
+        label: Home page introduction
+        description: Two or three sentences shown under the summary.
+        type: text
+      - name: status
+        label: Current status
+        description: Optional. For example "Open to PhD positions for 2027". Leave empty to hide it.
+        type: string
+      - name: photo
+        label: Profile photo
+        description: A portrait works best (taller than wide).
+        type: image
+      - name: cv
+        label: CV (PDF)
+        description: Upload your CV. A "Download CV" button appears on the home and contact pages.
+        type: file
+        options:
+          extensions: [pdf]
+      - name: email
+        label: Email address
+        type: string
+      - name: socials
+        label: Social and academic profiles
+        description: Shown on the home page, the contact page and in the footer. Drag to reorder.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{label}'
+        fields:
+          - name: label
+            label: Name
+            description: For example GitHub, Google Scholar, LinkedIn, ORCID, ResearchGate.
+            type: string
+            required: true
+          - name: url
+            label: Link
+            description: The full address, starting with https://
+            type: string
+            required: true
+      - name: theme
+        label: Theme
+        type: object
+        fields:
+          - name: default
+            label: Theme for new visitors
+            description: Visitors can always switch between Light, Dark and Auto themselves.
+            type: select
+            default: system
+            options:
+              values:
+                - { value: system, label: Auto (follow the visitor's device) }
+                - { value: light, label: Light }
+                - { value: dark, label: Dark }
+          - name: accent
+            label: Accent colour
+            description: A hex colour such as `#A4243B`. Choose a fairly dark colour so buttons stay readable.
+            type: string
+            default: '#A4243B'
+            pattern:
+              regex: '^#[0-9a-fA-F]{6}$'
+              message: Use a hex colour such as #A4243B
+      - name: navigation
+        label: Menu and pages
+        description: Drag to change the order of the menu. Switch a page off to remove it from the menu.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{label}'
+        fields:
+          - name: page
+            label: Page
+            type: select
+            required: true
+            options:
+              values:
+                - { value: about, label: About }
+                - { value: experience, label: Experience }
+                - { value: education, label: Education }
+                - { value: research, label: Research }
+                - { value: blog, label: Blog and notes }
+                - { value: contact, label: Contact }
+          - name: label
+            label: Name in the menu
+            description: Also used as the page title.
+            type: string
+          - name: show
+            label: Show in the menu
+            type: boolean
+            default: true
+          - name: intro
+            label: Introduction
+            description: One or two sentences shown under the page title.
+            type: text
+      - name: admin
+        label: Owner sign-in page
+        description: The hidden page that leads to this editor. Nothing on the site links to it visibly; the copyright sign in the footer is the hidden door.
+        type: object
+        fields:
+          - name: path
+            label: Address of the page
+            description: The part after your site address. `admin` gives yoursite.com/admin. Change it to a word only you know to make the page harder to find.
+            type: string
+            default: admin
+            pattern:
+              regex: '^[a-z0-9-]+$'
+              message: Use lowercase letters, numbers and hyphens only
+          - name: passwordCode
+            label: Password code
+            description: Do not type your password here. On the owner sign-in page, open "Change the password", create a code, and paste the whole code here. The code is your owner panel encrypted with your password.
+            type: text
+          - name: footerDoor
+            label: Hidden door in the footer
+            description: When on, the copyright sign in the footer leads to the sign-in page. Switch it off to make the page reachable by its address only.
+            type: boolean
+            default: true
+      - name: description
+        label: Description for search engines
+        description: One sentence about the site, shown in Google results and link previews.
+        type: text
+      - name: siteUrl
+        label: Site address
+        description: The public address of the site, for example https://yourname.onrender.com. Leave empty until the site is online.
+        type: string
+      - name: footer
+        label: Footer note
+        description: Optional short text shown in the footer after your name.
+        type: string
+
+  # ------------------------------------------------------------------
+  # Home page: buttons and the blocks under the introduction
+  # ------------------------------------------------------------------
+  - name: home
+    label: Home page
+    type: file
+    path: src/data/home.json
+    fields:
+      - name: buttons
+        label: Buttons
+        description: The name, summary, introduction and photo at the top of the home page are in Site settings.
+        type: object
+        fields:
+          - name: cv
+            label: Text on the CV button
+            description: The button appears once a CV is uploaded in Site settings.
+            type: string
+          - name: contact
+            label: Text on the contact button
+            type: string
+          - name: showContact
+            label: Show the contact button
+            type: boolean
+            default: true
+          - name: about
+            label: Text on the about button
+            type: string
+          - name: showAbout
+            label: Show the about button
+            type: boolean
+            default: true
+      - name: blocks
+        label: Blocks under the introduction
+        description: Drag to change the order. A block is hidden automatically while it has nothing to show.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{title}'
+        fields:
+          - name: type
+            label: What it shows
+            type: select
+            required: true
+            options:
+              values:
+                - { value: publications, label: Latest publications }
+                - { value: projects, label: Projects marked "Show on the home page" }
+                - { value: posts, label: Latest blog posts and notes }
+          - name: title
+            label: Heading
+            type: string
+          - name: link
+            label: Text of the link to the full list
+            type: string
+          - name: count
+            label: How many to show
+            type: number
+          - name: show
+            label: Show this block
+            type: boolean
+            default: true
+
+  # ------------------------------------------------------------------
+  # About page
+  # ------------------------------------------------------------------
+  - name: about
+    label: About page
+    type: file
+    path: src/data/about.json
+    fields:
+      - name: lede
+        label: Introduction
+        description: One or two sentences shown under the page title.
+        type: text
+      - name: bio
+        label: Biography
+        type: rich-text
+      - name: interests
+        label: Research interests
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{title}'
+        fields:
+          - name: title
+            label: Interest
+            type: string
+            required: true
+          - name: detail
+            label: One-line explanation
+            type: text
+      - name: facts
+        label: At a glance
+        description: Short facts such as "Based in", "Languages", "Currently".
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{label}'
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: value
+            label: Value
+            type: string
+            required: true
+      - name: sections
+        label: Extra sections
+        description: Add any other sub-section to the About page, for example Teaching, Volunteering or Hobbies.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{title}'
+        fields:
+          - name: title
+            label: Heading
+            type: string
+            required: true
+          - name: image
+            label: Image
+            description: Optional. Keep photos under 1 MB so pages load fast.
+            type: image
+          - name: body
+            label: Text
+            type: rich-text
+      - name: gallery
+        label: Photo gallery
+        description: Photos shown at the end of the About page, for example conferences, teaching or lab events.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{caption}'
+        fields:
+          - name: image
+            label: Photo
+            description: Optional. Keep photos under 1 MB so pages load fast.
+            type: image
+            required: true
+          - name: caption
+            label: Caption
+            type: string
+
+  # ------------------------------------------------------------------
+  # Experience: positions and the skills timeline
+  # ------------------------------------------------------------------
+  - name: experience-pages
+    label: Experience
+    type: group
+    items:
+      - name: experience
+        label: Positions
+        type: collection
+        path: src/data/experience
+        filename: '{role}-{organisation}.md'
+        view:
+          primary: role
+          fields: [role, organisation, type, start]
+          sort: [start, role]
+          default:
+            sort: start
+            order: desc
+        fields:
+          - name: role
+            label: Role or title
+            type: string
+            required: true
+          - name: organisation
+            label: Organisation
+            description: University, lab or company.
+            type: string
+            required: true
+          - name: type
+            label: Section
+            description: Academic covers research, teaching and university roles. Non-academic covers industry, freelance and volunteering.
+            type: select
+            required: true
+            default: academic
+            options:
+              values:
+                - { value: academic, label: Academic }
+                - { value: non-academic, label: Non-academic }
+          - name: location
+            label: Location
+            type: string
+          - name: start
+            label: Start date
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: end
+            label: End date
+            description: Leave empty if this is your current position.
+            type: date
+            default: ''
+            options:
+              format: yyyy-MM-dd
+          - name: link
+            label: Link
+            description: Optional link to the lab, team or organisation.
+            type: string
+          - name: logo
+            label: Logo
+            description: Optional logo of the organisation, shown small beside the title. A square image works best.
+            type: image
+          - name: image
+            label: Photo
+            description: Optional. Keep photos under 1 MB so pages load fast.
+            type: image
+          - name: body
+            label: What you did
+            description: A sentence or a few bullet points.
+            type: rich-text
+      - name: skills
+        label: Skills timeline
+        type: file
+        path: src/data/skills.json
+        fields:
+          - name: intro
+            label: Introduction
+            description: Shown above the timeline.
+            type: text
+          - name: skills
+            label: Skills
+            description: Give a skill a start year to draw it on the timeline. Skills without a year are shown as a plain list.
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{name}'
+            fields:
+              - name: name
+                label: Skill
+                type: string
+                required: true
+              - name: category
+                label: Group
+                description: Skills with the same group name are shown together, for example Programming, Machine learning, Research, Tools.
+                type: string
+                required: true
+              - name: start
+                label: Year you started
+                description: For example 2021. The bar on the timeline starts in this year.
+                type: number
+              - name: end
+                label: Year you stopped
+                description: Leave empty for skills you still use.
+                type: number
+              - name: level
+                label: Level
+                description: Optional. Changes how the bar is drawn on the timeline.
+                type: select
+                default: unspecified
+                options:
+                  values:
+                    - { value: unspecified, label: Not specified }
+                    - { value: advanced, label: Advanced }
+                    - { value: proficient, label: Proficient }
+                    - { value: learning, label: Learning }
+
+  # ------------------------------------------------------------------
+  # Education: degrees, courses, awards
+  # ------------------------------------------------------------------
+  - name: education-pages
+    label: Education
+    type: group
+    items:
+      - name: education
+        label: Degrees and courses
+        type: collection
+        path: src/data/education
+        filename: '{title}-{institution}.md'
+        view:
+          primary: title
+          fields: [title, institution, kind, start]
+          sort: [start, title]
+          default:
+            sort: start
+            order: desc
+        fields:
+          - name: title
+            label: Degree or course
+            description: For example "BSc in Computer Science and Engineering".
+            type: string
+            required: true
+          - name: institution
+            label: Institution
+            type: string
+            required: true
+          - name: kind
+            label: Section
+            type: select
+            required: true
+            default: degree
+            options:
+              values:
+                - { value: degree, label: University degree }
+                - { value: school, label: School or college }
+                - { value: certification, label: Certification or course }
+          - name: location
+            label: Location
+            type: string
+          - name: start
+            label: Start date
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: end
+            label: End date
+            description: Leave empty if you are still studying.
+            type: date
+            default: ''
+            options:
+              format: yyyy-MM-dd
+          - name: result
+            label: Result
+            description: Optional, for example "CGPA 3.85 / 4.00".
+            type: string
+          - name: thesis
+            label: Thesis title
+            type: string
+          - name: supervisor
+            label: Supervisor
+            type: string
+          - name: logo
+            label: Logo
+            description: Optional logo of the institution, shown small beside the title. A square image works best.
+            type: image
+          - name: image
+            label: Certificate or photo
+            description: Optional. Keep photos under 1 MB so pages load fast.
+            type: image
+          - name: body
+            label: Notes
+            description: Optional. Coursework, focus area, or anything notable.
+            type: rich-text
+      - name: awards
+        label: Honours and awards
+        type: file
+        path: src/data/awards.json
+        list: true
+        fields:
+          - name: title
+            label: Award
+            type: string
+            required: true
+          - name: issuer
+            label: Awarded by
+            type: string
+          - name: year
+            label: Year
+            type: number
+          - name: detail
+            label: One-line description
+            type: text
+          - name: image
+            label: Certificate or photo
+            description: Optional. Keep photos under 1 MB so pages load fast.
+            type: image
+
+  # ------------------------------------------------------------------
+  # Research: projects and publications
+  # ------------------------------------------------------------------
+  - name: research-pages
+    label: Research
+    type: group
+    items:
+      - name: projects
+        label: Projects
+        type: collection
+        path: src/data/projects
+        filename: '{primary}.md'
+        view:
+          primary: title
+          fields: [title, kind, year, featured]
+          sort: [year, title]
+          default:
+            sort: year
+            order: desc
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: kind
+            label: Section
+            type: select
+            required: true
+            default: research
+            options:
+              values:
+                - { value: research, label: Research project }
+                - { value: project, label: Other project }
+          - name: year
+            label: Year
+            type: number
+          - name: status
+            label: Status
+            description: A short label such as In progress, Completed, Thesis, Live.
+            type: string
+          - name: summary
+            label: One-sentence summary
+            type: text
+            required: true
+          - name: tags
+            label: Topics
+            type: string
+            list: true
+          - name: featured
+            label: Show on the home page
+            type: boolean
+            default: false
+          - name: draft
+            label: Draft (hide from the site)
+            type: boolean
+            default: false
+          - name: image
+            label: Image
+            description: Optional figure or screenshot.
+            type: image
+          - name: links
+            label: Links
+            description: Code, demo, paper, model, slides.
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{label}'
+            fields:
+              - name: label
+                label: Name
+                type: string
+                required: true
+              - name: url
+                label: Link
+                type: string
+                required: true
+          - name: body
+            label: Description
+            description: Optional longer description.
+            type: rich-text
+      - name: publications
+        label: Publications
+        type: file
+        path: src/data/publications.json
+        list: true
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: authors
+            label: Authors
+            description: As they appear on the paper, separated by commas.
+            type: string
+          - name: venue
+            label: Journal, conference or publisher
+            type: string
+          - name: year
+            label: Year
+            type: number
+          - name: type
+            label: Type
+            type: select
+            default: journal
+            options:
+              values:
+                - { value: journal, label: Journal article }
+                - { value: conference, label: Conference paper }
+                - { value: preprint, label: Preprint }
+                - { value: thesis, label: Thesis }
+                - { value: chapter, label: Book chapter }
+                - { value: other, label: Other }
+          - name: status
+            label: Status
+            description: For example Published, Accepted, Under review, In preparation.
+            type: string
+          - name: link
+            label: Link
+            description: DOI or address of the paper.
+            type: string
+          - name: image
+            label: Figure
+            description: Optional small figure from the paper, shown beside the citation.
+            type: image
+
+  # ------------------------------------------------------------------
+  # Blog and notes
+  # ------------------------------------------------------------------
+  - name: blog
+    label: Blog and notes
+    type: collection
+    path: src/data/blog
+    filename: '{year}-{month}-{day}-{primary}.md'
+    view:
+      primary: title
+      fields: [title, kind, date, draft]
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: kind
+        label: Section
+        description: Articles are longer pieces. Notes are short entries.
+        type: select
+        required: true
+        default: article
+        options:
+          values:
+            - { value: article, label: Article }
+            - { value: note, label: Note }
+      - name: summary
+        label: Summary
+        description: One or two sentences shown in the list of posts.
+        type: text
+      - name: tags
+        label: Topics
+        type: string
+        list: true
+      - name: cover
+        label: Cover image
+        description: Optional image shown at the top of the post. Optional. Keep photos under 1 MB so pages load fast.
+        type: image
+      - name: draft
+        label: Draft (hide from the site)
+        type: boolean
+        default: false
+      - name: body
+        label: Text
+        description: Use the image button in the toolbar to place pictures inside the text.
+        type: rich-text
+
+  # ------------------------------------------------------------------
+  # Headings and labels: every fixed word on the site
+  # ------------------------------------------------------------------
+  - name: labels
+    label: Headings and labels
+    type: file
+    path: src/data/labels.json
+    fields:
+      - name: general
+        label: All pages
+        type: object
+        fields:
+          - name: onThisPage
+            label: 'Title of the sub-section list'
+            type: string
+          - name: skipToContent
+            label: 'Skip link (for keyboard users)'
+            type: string
+          - name: lastUpdated
+            label: 'Footer: last updated'
+            type: string
+          - name: present
+            label: 'Word for a current position or degree'
+            type: string
+          - name: since
+            label: 'Skills timeline: since'
+            type: string
+          - name: themeLight
+            label: 'Theme switch: light'
+            type: string
+          - name: themeDark
+            label: 'Theme switch: dark'
+            type: string
+          - name: themeAuto
+            label: 'Theme switch: automatic'
+            type: string
+      - name: about
+        label: About page
+        type: object
+        fields:
+          - name: biography
+            label: 'Heading: biography'
+            type: string
+          - name: interests
+            label: 'Heading: research interests'
+            type: string
+          - name: facts
+            label: 'Heading: short facts'
+            type: string
+          - name: gallery
+            label: 'Heading: gallery'
+            type: string
+      - name: experience
+        label: Experience page
+        type: object
+        fields:
+          - name: academicShort
+            label: 'Academic: name in the sub-section list'
+            type: string
+          - name: academic
+            label: 'Academic: heading'
+            type: string
+          - name: otherShort
+            label: 'Non-academic: name in the sub-section list'
+            type: string
+          - name: other
+            label: 'Non-academic: heading'
+            type: string
+          - name: skills
+            label: 'Heading: skills'
+            type: string
+          - name: moreSkills
+            label: 'Heading: skills without dates'
+            type: string
+          - name: levelAdvanced
+            label: 'Skill level: advanced'
+            type: string
+          - name: levelProficient
+            label: 'Skill level: proficient'
+            type: string
+          - name: levelLearning
+            label: 'Skill level: learning'
+            type: string
+      - name: education
+        label: Education page
+        type: object
+        fields:
+          - name: universityShort
+            label: 'University: name in the sub-section list'
+            type: string
+          - name: university
+            label: 'University: heading'
+            type: string
+          - name: school
+            label: 'Heading: school and college'
+            type: string
+          - name: certifications
+            label: 'Heading: certifications and courses'
+            type: string
+          - name: awards
+            label: 'Heading: honours and awards'
+            type: string
+          - name: result
+            label: 'Label: result'
+            type: string
+          - name: thesis
+            label: 'Label: thesis'
+            type: string
+          - name: supervisor
+            label: 'Label: supervisor'
+            type: string
+      - name: research
+        label: Research page
+        type: object
+        fields:
+          - name: areas
+            label: 'Heading: research areas'
+            type: string
+          - name: projects
+            label: 'Heading: research projects'
+            type: string
+          - name: publications
+            label: 'Heading: publications'
+            type: string
+          - name: otherProjects
+            label: 'Heading: other projects'
+            type: string
+          - name: typeJournal
+            label: 'Publication type: journal article'
+            type: string
+          - name: typeConference
+            label: 'Publication type: conference paper'
+            type: string
+          - name: typePreprint
+            label: 'Publication type: preprint'
+            type: string
+          - name: typeThesis
+            label: 'Publication type: thesis'
+            type: string
+          - name: typeChapter
+            label: 'Publication type: book chapter'
+            type: string
+          - name: typeOther
+            label: 'Publication type: other'
+            type: string
+      - name: blog
+        label: Blog
+        type: object
+        fields:
+          - name: articles
+            label: 'Heading: articles'
+            type: string
+          - name: notes
+            label: 'Heading: notes'
+            type: string
+          - name: article
+            label: 'Word for one article'
+            type: string
+          - name: note
+            label: 'Word for one note'
+            type: string
+          - name: back
+            label: 'Link back to the list of posts'
+            type: string
+      - name: contact
+        label: Contact page
+        type: object
+        fields:
+          - name: touch
+            label: 'Heading: get in touch'
+            type: string
+          - name: profiles
+            label: 'Heading: profiles'
+            type: string
+          - name: cv
+            label: 'Heading: CV'
+            type: string
+          - name: cvIntro
+            label: 'Sentence above the CV button'
+            type: text
+          - name: affiliation
+            label: 'Label: affiliation'
+            type: string
+          - name: basedIn
+            label: 'Label: location'
+            type: string
+          - name: status
+            label: 'Label: status'
+            type: string
+      - name: notFound
+        label: Page not found
+        type: object
+        fields:
+          - name: title
+            label: 'Title'
+            type: string
+          - name: text
+            label: 'Message'
+            type: text
+          - name: home
+            label: 'Link to the home page'
+            type: string
+
+  # ------------------------------------------------------------------
+  # Extra pages: any page you want to add yourself
+  # ------------------------------------------------------------------
+  - name: pages
+    label: Extra pages
+    type: collection
+    path: src/data/pages
+    filename: '{primary}.md'
+    view:
+      primary: title
+      fields: [title, menu, draft]
+      sort: [title, order]
+    fields:
+      - name: title
+        label: Title
+        description: The page address comes from the title. A page called "Teaching" appears at yoursite.com/teaching.
+        type: string
+        required: true
+      - name: intro
+        label: Introduction
+        description: One or two sentences shown under the title.
+        type: text
+      - name: menu
+        label: Show in the menu
+        type: boolean
+        default: true
+      - name: order
+        label: Position
+        description: Extra pages appear in the menu just before Contact. Lower numbers come first.
+        type: number
+      - name: cover
+        label: Cover image
+        description: Optional image shown at the top of the page.
+        type: image
+      - name: draft
+        label: Draft (hide from the site)
+        type: boolean
+        default: false
+      - name: body
+        label: Text
+        description: Use "Heading 2" for each sub-section. Sub-sections appear in the "On this page" list. Use the image button to add pictures.
+        type: rich-text

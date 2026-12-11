@@ -1,0 +1,75 @@
+---
+// Skills drawn against a year axis. Each bar starts in the year the skill was first used.
+import { skills, skillLevelLabels, L } from '../lib/content.js';
+
+const { years, firstYear, lastYear, groups, hasLevels } = skills;
+const n = years.length;
+// With many years, label every second or third one so the axis stays readable.
+const every = n > 14 ? 3 : n > 8 ? 2 : 1;
+const column = (year) => year - firstYear + 1;
+---
+
+<div class="tl" style={`--n:${n}`}>
+  {
+    hasLevels && (
+      <ul class="tl-legend" aria-label="Skill level">
+        <li>
+          <span class="tl-swatch" data-level="advanced" />
+          {skillLevelLabels.advanced}
+        </li>
+        <li>
+          <span class="tl-swatch" data-level="proficient" />
+          {skillLevelLabels.proficient}
+        </li>
+        <li>
+          <span class="tl-swatch" data-level="learning" />
+          {skillLevelLabels.learning}
+        </li>
+      </ul>
+    )
+  }
+
+  <div class="tl-axis" aria-hidden="true">
+    <span></span>
+    <ol class="tl-years">
+      {
+        years.map((y, i) => (
+          <li>
+            {i % every === 0 && (
+              <>
+                <span class="tl-year-full">{y}</span>
+                <span class="tl-year-short">{`'${String(y).slice(2)}`}</span>
+              </>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  {
+    groups.map((group) => (
+      <section class="tl-group">
+        <h3>{group.category}</h3>
+        <ul class="tl-rows">
+          {group.skills.map((s) => (
+            <li class="tl-row">
+              <span class="tl-name">{s.name}</span>
+              <span class="tl-track" aria-hidden="true">
+                <span
+                  class="tl-bar"
+                  data-level={s.level || 'advanced'}
+                  style={`grid-column:${column(s.start)} / ${column(s.end || lastYear) + 1}`}
+                />
+              </span>
+              <span class="tl-since">
+                {s.end ? `${s.start} – ${s.end}` : `${L.general.since} ${s.start}`}
+                {s.level && <span class="visually-hidden">, {skillLevelLabels[s.level]}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

@@ -1,0 +1,72 @@
+{
+  "general": {
+    "onThisPage": "On this page",
+    "skipToContent": "Skip to content",
+    "lastUpdated": "Last updated",
+    "present": "Present",
+    "since": "since",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeAuto": "Auto"
+  },
+  "about": {
+    "biography": "Biography",
+    "interests": "Research interests",
+    "facts": "At a glance",
+    "gallery": "Gallery"
+  },
+  "experience": {
+    "academicShort": "Academic",
+    "academic": "Academic experience",
+    "otherShort": "Non-academic",
+    "other": "Non-academic experience",
+    "skills": "Skills",
+    "moreSkills": "More skills",
+    "levelAdvanced": "Advanced",
+    "levelProficient": "Proficient",
+    "levelLearning": "Learning"
+  },
+  "education": {
+    "universityShort": "University",
+    "university": "University degrees",
+    "school": "School and college",
+    "certifications": "Certifications and courses",
+    "awards": "Honours and awards",
+    "result": "Result",
+    "thesis": "Thesis",
+    "supervisor": "Supervisor"
+  },
+  "research": {
+    "areas": "Research areas",
+    "projects": "Research projects",
+    "publications": "Publications",
+    "otherProjects": "Other projects",
+    "typeJournal": "Journal article",
+    "typeConference": "Conference paper",
+    "typePreprint": "Preprint",
+    "typeThesis": "Thesis",
+    "typeChapter": "Book chapter",
+    "typeOther": "Other"
+  },
+  "blog": {
+    "articles": "Articles",
+    "notes": "Notes",
+    "article": "Article",
+    "note": "Note",
+    "back": "Back to all posts"
+  },
+  "contact": {
+    "touch": "Get in touch",
+    "profiles": "Profiles",
+    "cv": "CV",
+    "cvIntro": "The full record of my education, experience and publications, as a PDF.",
+    "affiliation": "Affiliation",
+    "basedIn": "Based in",
+    "status": "Status"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This address does not match any page on the site. It may have been moved or renamed.",
+    "home": "Home"
+  }
+}
