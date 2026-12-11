@@ -1,16 +1,12 @@
 {
   "name": "Md. Saimim Islam Khan Hamim",
-  "shortName": "",
   "role": "Lecturer, Department of Software Engineering",
   "affiliation": "Daffodil International University",
   "location": "Savar, Dhaka, Bangladesh",
   "tagline": "I teach at Daffodil International University and research machine learning and natural language processing, from Bangla sentiment analysis to medical image reconstruction.",
   "intro": "I am a Computer Science graduate with an academic and research focus on artificial intelligence, machine learning and natural language processing. My experience covers undergraduate teaching, academic support, collaborative research and scholarly publication.",
-  "status": "",
-  "photo": "",
-  "cv": "",
+  "photo": "/uploads/37167.JPG",
   "email": "saimimislam@gmail.com",
-  "socials": [],
   "theme": {
     "default": "system",
     "accent": "#A4243B"
@@ -19,8 +15,7 @@
     {
       "page": "about",
       "label": "About",
-      "show": true,
-      "intro": ""
+      "show": true
     },
     {
       "page": "experience",
@@ -53,12 +48,10 @@
       "intro": "The best way to reach me is email."
     }
   ],
-  "description": "Md. Saimim Islam Khan Hamim is a Lecturer at Daffodil International University working on machine learning and natural language processing.",
-  "siteUrl": "",
-  "footer": "",
   "admin": {
     "path": "admin",
-    "footerDoor": true,
-    "passwordCode": "v1.600000.DSUFBrHVt5v95EDgekcgAQ.Ohm4DXAbuCGwa0wC.wLrDn76x2QwiK5aDoFx1axZKZvIcCSFzXB9h0a7xrcX2DTsNnl-kZYn_ZJdFrhxjRJQ4okPw"
-  }
+    "passwordCode": "v1.600000.DSUFBrHVt5v95EDgekcgAQ.Ohm4DXAbuCGwa0wC.wLrDn76x2QwiK5aDoFx1axZKZvIcCSFzXB9h0a7xrcX2DTsNnl-kZYn_ZJdFrhxjRJQ4okPw",
+    "footerDoor": true
+  },
+  "description": "Md. Saimim Islam Khan Hamim is a Lecturer at Daffodil International University working on machine learning and natural language processing."
 }
